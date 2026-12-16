@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IntuSens DALI-2 Broadcast · kantoor</title>
+<link rel="stylesheet" href="css/intusens.css">
+<script src="js/boot.js"></script>
+</head>
+<body>
+<div class="stage" id="stage">
+<section class="slide tool active" id="s1" data-tab="ruimte" data-title="IntuSens DALI-2 Broadcast · kantoor">
+  <header class="head">
+    <h1>IntuSens <span>DALI-2 Broadcast</span></h1>
+    <nav class="tabs" role="tablist" aria-label="Onderdeel">
+      <button class="tab on" type="button" role="tab" data-tab="ruimte" aria-selected="true"><i>1</i>Ruimte en detectie</button>
+      <button class="tab" type="button" role="tab" data-tab="aansluiten" aria-selected="false"><i>2</i>Aansluiten en kabels</button>
+      <button class="tab" type="button" role="tab" data-tab="instellen" aria-selected="false"><i>3</i>Instellen</button>
+      <button class="tab" type="button" role="tab" data-tab="kan" aria-selected="false"><i>4</i>Kan wel / kan niet</button>
+      <button class="tab" type="button" role="tab" data-tab="typen" aria-selected="false"><i>5</i>Uitvoeringen</button>
+    </nav>
+    <button class="ic-btn" id="bInfo" type="button" aria-label="Toelichting en bronnen" title="Toelichting en bronnen">i</button>
+    <button class="ic-btn" id="bTheme" type="button" aria-label="Licht of donker thema" title="Licht / donker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+  </header>
+
+  <div class="wrap">
+    <div class="main">
+      <!-- 1 · ruimte en detectie -->
+      <div class="view on" id="vRuimte" data-view="ruimte">
+        <div class="o-stage">
+          <div class="o-cv">
+            <canvas id="office3d" width="1400" height="752" aria-hidden="true"></canvas>
+            <canvas id="office" width="1400" height="752" aria-label="Interactief kantoor met IntuSens-sensoren (principeweergave)"></canvas>
+          </div>
+          <div class="o-status" id="oStatus" aria-live="polite"></div>
+          <div class="o-tools">
+            <div class="segs"><button class="seg on" id="oIso" type="button">3D</button><button class="seg" id="oTop" type="button">Bovenaanzicht</button></div>
+            <button class="seg solo on" id="oFields" type="button" aria-pressed="true" title="Detectievelden tonen of verbergen (toets D)">Velden</button>
+            <button class="seg solo" id="oFull" type="button">Groot beeld</button>
+            <button class="seg solo" id="oExit" type="button">Sluiten</button>
+          </div>
+          <div class="o-legend" id="oLegend"></div>
+          <div class="o-cap" id="oCap" aria-live="polite"></div>
+        </div>
+        <div class="o-bar">
+          <button class="play" id="oPlay" type="button" aria-label="Afspelen of pauzeren"></button>
+          <div class="o-time"><b id="oClock">06:45</b><div class="segs mini" id="oSpeed" role="group" aria-label="Tempo"><button class="seg on" type="button" data-r="30">rustig</button><button class="seg" type="button" data-r="120">snel</button><button class="seg" type="button" data-r="480">dag</button></div></div>
+          <div class="tl" id="oTl"><canvas id="tl" width="700" height="96" aria-label="Tijdlijn van de werkdag: daglicht, kunstlicht en aanwezigheid"></canvas></div>
+          <div class="o-act">
+            <label class="o-day"><span>Bewolkt</span><input type="range" id="oDay" min="0" max="100" value="70" aria-label="Hoeveelheid daglicht"><span>Zonnig</span></label>
+            <div class="o-btns"><button class="btn ghost" id="oPush" type="button">Pulsdrukknop</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 · aansluiten en kabels -->
+      <div class="view" id="vAansluiten" data-view="aansluiten">
+        <div class="w-top">
+          <div class="segs" id="wMode" role="group" aria-label="Weergave"><button class="seg on" type="button" data-m="principe">Principe</button><button class="seg" type="button" data-m="bedrading">Bedrading</button></div>
+          <p class="w-lead" id="wLead"></p>
+        </div>
+        <div class="w-box"><svg id="wire" viewBox="0 0 1400 640" role="img" aria-label="Aansluitschema IntuSens DALI-2 Broadcast"></svg></div>
+        <div class="w-detail" id="wDetail" aria-live="polite"></div>
+      </div>
+
+      <!-- 3 · instellen -->
+      <div class="view" id="vInstellen" data-view="instellen">
+        <div class="set-grid">
+          <div class="sensor-box">
+            <svg id="sensor" viewBox="0 0 760 760" role="img" aria-label="IntuSens DALI-2 Broadcast: draairing, display en drukknop"></svg>
+            <div class="s-fb" id="sFb" aria-live="polite"></div>
+            <div class="sensor-ctl">
+              <button class="btn ghost" id="sDown" type="button" aria-label="Ring linksom draaien">◀ draaien</button>
+              <button class="btn" id="sBtn" type="button">Drukknop</button>
+              <button class="btn ghost" id="sUp" type="button" aria-label="Ring rechtsom draaien">draaien ▶</button>
+            </div>
+          </div>
+          <div class="set-text">
+            <ol class="set-flow" id="sFlow"></ol>
+            <div class="set-step" id="sStep"></div>
+            <div class="set-vals" id="sVals"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 · kan wel / kan niet -->
+      <div class="view" id="vKan" data-view="kan">
+        <div class="kan-grid" id="kan"></div>
+      </div>
+
+      <!-- 5 · uitvoeringen en artikelnummers -->
+      <div class="view" id="vTypen" data-view="typen">
+        <div class="typ" id="typ"></div>
+      </div>
+    </div>
+
+    <aside class="panel" id="panel">
+      <div class="t1">
+        <div class="p-h">Ruimte</div>
+        <div class="ctl"><label for="iW">Lengte</label><output data-out="W"></output><input type="range" id="iW" data-num="W" min="4" max="12" step="0.5"></div>
+        <div class="ctl"><label for="iD">Breedte</label><output data-out="D"></output><input type="range" id="iD" data-num="D" min="3" max="8" step="0.5"></div>
+        <div class="ctl"><label for="iH">Montagehoogte</label><output data-out="H"></output><input type="range" id="iH" data-num="H" min="2.4" max="3.5" step="0.1"></div>
+        <div class="p-h">Detectie</div>
+        <div class="det" id="det"></div>
+        <div class="ctl-row"><span>Tangentiële detectie tonen</span><button class="tog" id="iTang" type="button" aria-pressed="false" aria-label="Tangentiële detectie tonen"></button></div>
+      </div>
+      <div class="p-h">Op de DALI-lijn</div>
+      <div class="ctl"><label for="iN">Extra sensoren <small>Input Device</small></label><output data-out="ipd"></output><input type="range" id="iN" data-num="ipd" min="0" max="5" step="1"></div>
+      <div class="ctl"><label for="iL">Armaturen</label><output data-out="lums"></output><input type="range" id="iL" data-num="lums" min="2" max="24" step="1"></div>
+      <div class="ctl-row t2"><span>DALI-drivers per armatuur</span><div class="segs mini" id="iDpl"><button class="seg" type="button" data-v="1">1</button><button class="seg" type="button" data-v="2">2</button></div></div>
+      <div class="ctl-row t2" id="rowCtl" hidden><span>DALI-lijn van</span><div class="segs mini" id="iCtl"><button class="seg" type="button" data-v="ctrl">Controller</button><button class="seg" type="button" data-v="gw">Gateway</button></div></div>
+      <div class="ctl-row"><span>Pulsdrukknop</span><button class="tog" id="iPB" type="button" aria-pressed="false" aria-label="Pulsdrukknop"></button></div>
+      <div class="res" id="res"></div>
+    </aside>
+  </div>
+
+  <footer class="foot"><span class="ft">IntuSens DALI-2 Broadcast · principeweergave, fictief kantoor</span><img class="logo l-pos" src="assets/logo/trilux-logo.svg" alt="TRILUX"><img class="logo l-neg" src="assets/logo/trilux-logo-wit.svg" alt="TRILUX"></footer>
+
+  <div class="modal" id="modal" hidden><div class="m-card" role="dialog" aria-modal="true" aria-labelledby="mTitle"><button class="ic-btn m-x" id="mX" type="button" aria-label="Sluiten">×</button><h2 id="mTitle"></h2><div class="m-body" id="mBody"></div></div></div>
+</section>
+</div>
+<script src="js/i18n.js"></script>
+<script src="js/variant.js"></script>
+<script src="js/detectie.js"></script>
+<script src="js/uitvoeringen.js"></script>
+<script src="js/model.js"></script>
+<script src="js/office3d.js"></script>
+<script src="js/office.js"></script>
+<script src="js/wiring.js"></script>
+<script src="js/sensor.js"></script>
+<script src="js/tool.js"></script>
+</body>
+</html>
