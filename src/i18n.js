@@ -8,6 +8,7 @@
   var tables = window.INTUSENS_I18N || {};
   var lang = 'nl';
   try { var s = localStorage.getItem(KEY); if (s && LANGS.indexOf(s) >= 0) lang = s; } catch (e) {}
+  try { var q = /[?&]lang=([a-z]+)/.exec(location.search + location.hash); if (q && LANGS.indexOf(q[1]) >= 0) { lang = q[1]; localStorage.setItem(KEY, lang); } } catch (e) {}
   function t(s, vars) {
     var tbl = tables[lang] || {};
     var out = (lang !== 'nl' && Object.prototype.hasOwnProperty.call(tbl, s)) ? tbl[s] : s;
