@@ -817,3 +817,6 @@ body.demo-mode .nav{display:none}
   .vtab{padding:8px 12px}
 }
 .hero-actions .btn:first-child{grid-column:1/-1}
+.foot-lang{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}
+.foot-lang button{background:none;border:0;padding:6px 0;font:inherit;font-size:14px;color:var(--grey);cursor:pointer}
+.foot-lang button.on{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--blue)}
