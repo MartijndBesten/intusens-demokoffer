@@ -2,7 +2,7 @@
    Doel: na het eerste bezoek werkt de site ook zonder internet (bij de klant), inclusief de simulatie in sim/.
    Strategie: alle bestanden vooraf in de cache; cache-first; bij een nieuwe versie wordt de oude cache opgeruimd.
    De lijst en de versie worden bij publicatie gegenereerd (zie README). */
-const CACHE = "intusens-demokoffer-345697401e2a";
+const CACHE = "intusens-demokoffer-nf2";
 const FILES = [
  "./",
  "assets/brand/denckh-logo.png",
@@ -115,11 +115,17 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
-      if (hit) return hit;
-      // alleen de hoofdpagina valt terug op index.html; de simulatie (iframe) niet
-      if (req.mode === "navigate" && !url.pathname.includes("/sim/")) return caches.match("./index.html").then((idx) => idx || fetch(req));
-      return fetch(req);
-    })
+    // netwerk eerst (nieuwe publicatie meteen zichtbaar), cache als terugval (offline)
+    fetch(req).then((res) => {
+      if (res && res.ok) { const c = res.clone(); caches.open(CACHE).then((x) => x.put(req, c)).catch(() => {}); }
+      return res;
+    }).catch(() =>
+      caches.match(req, { ignoreSearch: true }).then((hit) => {
+        if (hit) return hit;
+        // alleen de hoofdpagina valt terug op index.html; de simulatie (iframe) niet
+        if (req.mode === "navigate" && !url.pathname.includes("/sim/")) return caches.match("./index.html");
+        return Response.error();
+      })
+    )
   );
 });

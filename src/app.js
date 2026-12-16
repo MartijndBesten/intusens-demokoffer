@@ -103,6 +103,9 @@
     var fc = document.getElementById('foot-credit'); if (fc) fc.innerHTML = esc(t('Website gemaakt door')) + ' <img src="assets/brand/denckh-logo.png" alt="Denckh" width="88" height="26">';
     if (fl) fl.textContent = t('TRILUX IntuSens Demokoffer');
     if (fr) fr.innerHTML = t('Deze site gebruikt geen cookies of tracking.') + ' <a href="print/intusens-demokoffer-handleiding.html">' + t('Printversie') + '</a> · <a class="ext" href="https://www.trilux.com/en/products/intusens/" target="_blank" rel="noopener">' + t('Meer op trilux.com') + '</a>';
+    var fo = document.getElementById('foot-lang');
+    var ft = document.querySelector('footer.foot'); if (!fo && ft) { fo = document.createElement('div'); fo.id = 'foot-lang'; fo.className = 'foot-lang wrap'; ft.parentNode.insertBefore(fo, ft); }
+    if (fo) { fo.innerHTML = LANG.LANGS.map(function (l) { return '<button type="button" data-lang="' + l + '" lang="' + l + '"' + (l === LANG.get() ? ' class="on" aria-current="true"' : '') + '>' + LANG.NAMES[l] + '</button>'; }).join(''); fo.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { if (LANG.set(b.getAttribute('data-lang'))) render(); }); }); }
     var bg = document.getElementById('burger'); if (bg) bg.textContent = t('Menu');
   }
   function toggleFullscreen() {
