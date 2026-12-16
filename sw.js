@@ -1,7 +1,8 @@
-/* Service worker TRILUX IntuSens Demokoffer — gegenereerd door tools/publish_site.py.
-   Doel: na het eerste bezoek werkt de site ook zonder internet (bij de klant).
-   Strategie: alle bestanden vooraf in de cache; cache-first; bij een nieuwe versie wordt de oude cache opgeruimd. */
-const CACHE = "intusens-demokoffer-87f2cc5c704b";
+/* Service worker TRILUX IntuSens Demokoffer.
+   Doel: na het eerste bezoek werkt de site ook zonder internet (bij de klant), inclusief de simulatie in sim/.
+   Strategie: alle bestanden vooraf in de cache; cache-first; bij een nieuwe versie wordt de oude cache opgeruimd.
+   De lijst en de versie worden bij publicatie gegenereerd (zie README). */
+const CACHE = "intusens-demokoffer-345697401e2a";
 const FILES = [
  "./",
  "assets/brand/denckh-logo.png",
@@ -72,11 +73,34 @@ const FILES = [
  "index.html",
  "manifest.webmanifest",
  "print/intusens-demokoffer-handleiding.html",
- "robots.txt",
+ "sim/assets/logo/trilux-logo-wit.svg",
+ "sim/assets/logo/trilux-logo.svg",
+ "sim/assets/product/intusens-inbouw.jpg",
+ "sim/assets/product/intusens-opbouw.jpg",
+ "sim/assets/product/livelink-controller.jpg",
+ "sim/assets/product/livelink-dali-gateway.jpg",
+ "sim/assets/product/livelink-pb4.jpg",
+ "sim/css/intusens.css",
+ "sim/index.html",
+ "sim/js/boot.js",
+ "sim/js/detectie.js",
+ "sim/js/i18n.js",
+ "sim/js/model.js",
+ "sim/js/office.js",
+ "sim/js/office3d.js",
+ "sim/js/sensor.js",
+ "sim/js/talen/en.js",
+ "sim/js/talen/fr.js",
+ "sim/js/talen/vls.js",
+ "sim/js/tool.js",
+ "sim/js/uitvoeringen.js",
+ "sim/js/variant.js",
+ "sim/js/wiring.js",
  "src/app.js",
  "src/data.js",
  "src/i18n.js",
  "src/koffer-illu.js",
+ "src/sim.js",
  "src/styles.css",
  "src/translations.js"
 ];
@@ -88,11 +112,13 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
-      if (req.mode === "navigate") return caches.match("./index.html").then((idx) => idx || fetch(req));
+      // alleen de hoofdpagina valt terug op index.html; de simulatie (iframe) niet
+      if (req.mode === "navigate" && !url.pathname.includes("/sim/")) return caches.match("./index.html").then((idx) => idx || fetch(req));
       return fetch(req);
     })
   );

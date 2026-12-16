@@ -81,19 +81,20 @@
   }
 
   /* ---------- navigatie ---------- */
+  window.SimUI.init({ t: t, esc: esc, section: section, link: link, get P() { return P; }, cmp: function (id) { return cmpHtml(id); } });
   function NAV() { // bij elke render opnieuw vertaald (taalwissel zonder herladen)
     return [
-      ['#/koffer', t('De koffer')], ['#/familie', t('Sensorfamilie')], ['#/varianten', t('Vier regelvarianten')],
+      ['#/koffer', t('De koffer')], ['#/familie', t('Sensorfamilie')], ['#/varianten', t('Vier regelvarianten')], ['#/kantoor', t('3D-kantoor')],
       ['#/bediening/switch', t('Bediening')], ['#/snelstart', t('Snelstart')]
     ];
   }
   function renderNav(route) {
     var links = document.getElementById('navlinks');
     links.innerHTML = NAV().map(function (n) {
-      var active = route === n[0].slice(2) || (n[0] === '#/bediening/switch' && route.indexOf('bediening') === 0) || (n[0] === '#/familie' && route.indexOf('product') === 0);
+      var active = route === n[0].slice(2) || (n[0] === '#/varianten' && route.indexOf('variant/') === 0) || (n[0] === '#/bediening/switch' && route.indexOf('bediening') === 0) || (n[0] === '#/familie' && route.indexOf('product') === 0);
       return '<a href="' + n[0] + '"' + (active ? ' class="active"' : '') + '>' + n[1] + '</a>';
     }).join('') + '<a href="#/demo" class="cta">' + t('Start demo') + '</a>' +
-      '<span class="lang" role="group" aria-label="Taal">' + LANG.LANGS.map(function (l) { return '<button type="button" data-lang="' + l + '" lang="' + l + '" aria-label="' + LANG.NAMES[l] + '"' + (l === LANG.get() ? ' class="on" aria-current="true"' : '') + '>' + l.toUpperCase() + '</button>'; }).join('<i>·</i>') + '</span>' +
+      '<span class="lang" role="group" aria-label="Taal">' + LANG.LANGS.map(function (l) { return '<button type="button" data-lang="' + l + '" lang="' + l + '" aria-label="' + LANG.NAMES[l] + '"' + (l === LANG.get() ? ' class="on" aria-current="true"' : '') + '>' + (l === 'vls' ? 'WVL' : l.toUpperCase()) + '</button>'; }).join('<i>·</i>') + '</span>' +
       '<a href="#" id="fs" title="' + t('Volledig scherm (F)') + '">⛶</a>';
     links.classList.remove('open');
     document.getElementById('fs').addEventListener('click', function (e) { e.preventDefault(); toggleFullscreen(); });
@@ -154,7 +155,7 @@
       '<h1>IntuSens<small>' + t('Demokoffer') + '</small></h1>' +
       '<p class="sub">' + t('De sensorfamilie van TRILUX voor aanwezigheids- en daglichtafhankelijke lichtregeling, van kantoor tot hal.') + '</p>' +
       '<div class="hero-actions">' +
-      link('#/demo', 'btn light', t('Start demo')) + link('#/koffer', 'btn outline-light', t('Bekijk de koffer')) +
+      link('#/varianten', 'btn light', t('Ervaar de varianten')) + link('#/demo', 'btn outline-light', t('Start demo')) + link('#/koffer', 'btn outline-light', t('Bekijk de koffer')) +
       '</div></div>' +
       '<div class="hero-visual-illu">' + illuHtml(false, 'illu-home') + '</div>' +
       '</div></section>';
@@ -166,6 +167,10 @@
       [t('Vier varianten'), 'Switch · DALI-2 Broadcast · DALI-2 Input Device · Bluetooth NLC']
     ].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
     var intro = section('', '<div class="head"><div class="eyebrow">' + t('Wat is IntuSens?') + '</div><h2>' + esc(P.familie.claim) + '</h2></div>' + strip);
+    var ervaar = section('dark tight', '<div class="head"><div class="eyebrow">' + t('Nieuw') + '</div><h2>' + t('Ervaar de varianten') + '</h2></div><div class="grid g2 ervaar">' + [
+      ['#/varianten', 'assets/processed/is-broadcast.jpg', t('Vier regelvarianten'), t('Switch, Broadcast, Input Device: aanwezigheid, daglicht, aansluiten en instellen.')],
+      ['#/kantoor', 'assets/processed/is-opbouw-zwart-demo.jpg', t('3D-kantoor'), t('Een volledige werkdag met bewegende mensen en reagerende verlichting.')]
+    ].map(function (x) { return '<a class="card ervaar-card" href="' + x[0] + '"><div class="card-img dark"><img src="' + x[1] + '" alt=""></div><div class="card-body"><b>' + x[2] + '</b><span class="sub">' + x[3] + '</span><i class="arrow">→</i></div></a>'; }).join('') + '</div>');
     var routes = section('grey', '<div class="head"><div class="eyebrow">' + t('Verder kijken') + '</div><h2>' + t('Waar wilt u beginnen?') + '</h2></div><div class="grid g5 routes">' + [
       ['#/koffer', t('De koffer'), t('Wat zit waar, klikbaar per onderdeel.')],
       ['#/familie', t('Sensorfamilie'), t('Vijf bouwvormen, van plafond tot rail.')],
@@ -176,7 +181,7 @@
     var use = section('', '<div class="grid g2"><div><div class="eyebrow">' + t('Toepassingen') + '</div><h2>' + t('Van kantoor tot magazijn') + '</h2><p class="lead">' + esc(t('Dezelfde sensorfamilie voor {lijst}.', { lijst: P.familie.toepassingen.lijst.join(', ') })) + '</p></div>' +
       '<div class="kv"><div class="box"><h4>' + t('Lokaal regelen') + '</h4><ul><li>' + t('Switch: schakelt de verlichting direct.') + '</li><li>' + t('DALI-2 Broadcast: regelt alle armaturen op de lijn als één groep.') + '</li><li>' + t('Switch en Broadcast: instellen op de sensor, zonder app.') + '</li></ul></div>' +
       '<div class="box"><h4>' + t('Centraal lichtmanagement') + '</h4><ul><li>' + t('DALI-2 Input Device: levert aanwezigheid en licht aan LiveLink.') + '</li><li>' + t('Groepen, scènes en gebouwkoppeling in het systeem.') + '</li><li>' + t('Bluetooth NLC: draadloze variant binnen de familie.') + '</li></ul></div></div></div>');
-    return hero + intro + routes + use;
+    return hero + intro + ervaar + routes + use;
   }
 
   /* ---------- KOFFER ---------- */
@@ -296,11 +301,7 @@
   }
 
   /* ---------- VARIANTEN ---------- */
-  function viewVarianten() {
-    var v = P.regelvarianten;
-    var cards = '<div class="var">' + v.map(function (x) {
-      return '<div class="card"><div class="card-img' + (x.id === 'switch' || x.id === 'ipd' ? ' dark' : '') + '"><img src="' + esc(x.beeld) + '" alt="' + esc(x.naam) + '"></div><div class="card-body"><b>' + esc(x.naam) + (x.label ? ' <span class="tag grey">' + esc(x.label) + '</span>' : '') + '</b><div class="kop">' + esc(x.kop) + '</div><ul>' + x.uitleg.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' + (x.koffer_noot ? '<p class="koffer-noot">' + esc(x.koffer_noot) + '</p>' : '') + (x.link ? '<p class="small" style="margin:10px 0 0">' + ext(x.link) + '</p>' : '') + '</div></div>';
-    }).join('') + '</div>';
+  function cmpHtml(hl) { // vergelijking; hl = id van de variant die wordt uitgelicht
     var rows = [
       [t('Wie regelt het licht?'), t('de sensor zelf'), t('de sensor zelf'), t('het systeem (bv. LiveLink)')],
       [t('Wat stuurt de sensor?'), t('230 V-belasting aan/uit'), t('alle DALI-armaturen op de lijn, samen'), t('signalen naar de DALI-2-controller')],
@@ -310,10 +311,18 @@
       [t('Meerdere groepen / scènes?'), t('nee'), t('nee, één groep'), t('ja')],
       [t('Typisch'), t('enkele ruimte, eenvoudige vervanging'), t('ruimte met één lichtgroep'), t('gebouw met lichtmanagement')]
     ];
-    var cmp = '<div class="cmp"><div class="h l">&nbsp;</div><div class="h" data-col="Switch">Switch</div><div class="h" data-col="Broadcast">DALI-2 Broadcast</div><div class="h" data-col="Input Device">DALI-2 Input Device</div>' +
-      rows.map(function (r) { return '<div class="l">' + r[0] + '</div><div data-col="Switch">' + r[1] + '</div><div data-col="DALI-2 Broadcast">' + r[2] + '</div><div data-col="DALI-2 Input Device">' + r[3] + '</div>'; }).join('') + '</div>';
-    return section('tight', '<div class="head"><div class="eyebrow">' + t('De vier regelvarianten') + '</div><h2>' + t('Zelfde sensor, andere rol') + '</h2><p class="lead">' + t('Eerst bepalen wat de sensor in het systeem moet doen. Daarna pas de uitvoering kiezen.') + '</p></div>' + cards) +
-      section('grey', '<div class="head"><div class="eyebrow">' + t('In één oogopslag') + '</div><h2>' + t('De verschillen op een rij') + '</h2></div>' + cmp +
+    var ids = ['switch', 'broadcast', 'ipd'], hi = function (i) { return hl === ids[i] ? ' hl' : ''; };
+    return '<div class="cmp"><div class="h l">&nbsp;</div><div class="h' + hi(0) + '" data-col="Switch">Switch</div><div class="h' + hi(1) + '" data-col="Broadcast">DALI-2 Broadcast</div><div class="h' + hi(2) + '" data-col="Input Device">DALI-2 Input Device</div>' +
+      rows.map(function (r) { return '<div class="l">' + r[0] + '</div><div class="' + hi(0).trim() + '" data-col="Switch">' + r[1] + '</div><div class="' + hi(1).trim() + '" data-col="DALI-2 Broadcast">' + r[2] + '</div><div class="' + hi(2).trim() + '" data-col="DALI-2 Input Device">' + r[3] + '</div>'; }).join('') + '</div>';
+  }
+  function viewVarianten() {
+    var v = P.regelvarianten;
+    var cards = '<div class="var vsel">' + v.map(function (x) {
+      var soon = x.id === 'nlc';
+      return '<a class="card vcard' + (soon ? ' soon' : '') + '" href="#/variant/' + x.id + '"><div class="card-img' + (x.id === 'switch' || x.id === 'ipd' || x.id === 'nlc' || x.id === 'broadcast' ? ' dark' : '') + '"><img src="' + esc(x.beeld) + '" alt="' + esc(x.naam) + '"></div><div class="card-body"><b>' + esc(x.naam) + (x.label ? ' <span class="tag grey">' + esc(x.label) + '</span>' : '') + '</b><div class="kop">' + esc(x.kop) + '</div><span class="go">' + (soon ? t('Wat is bevestigd →') : t('Ervaar het →')) + '</span></div></a>';
+    }).join('') + '</div>';
+    return section('tight', '<div class="head"><div class="eyebrow">' + t('De vier regelvarianten') + '</div><h2>' + t('Zelfde sensor, andere rol') + '</h2><p class="lead">' + t('Kies een variant en ervaar hem: aanwezigheid, daglicht, aansluiten en instellen.') + '</p></div>' + cards + '<div class="btn-row" style="margin-top:28px">' + link('#/kantoor', 'btn', t('Open het 3D-kantoor')) + '</div>') +
+      section('grey', '<div class="head"><div class="eyebrow">' + t('In één oogopslag') + '</div><h2>' + t('De verschillen op een rij') + '</h2></div>' + cmpHtml() +
         '<div class="note"><b>Bluetooth NLC</b>' + t(' is de draadloze variant in de IntuSens-familie en is bij TRILUX in voorbereiding. Deze uitvoering is niet aanwezig in deze demokoffer.') + '</div>' +
         '<div class="note"><b>' + t('Van standalone naar systeem.') + '</b>' + t(' De DALI-2 Input Device bestuurt de armaturen niet zelf zoals de Broadcast-sensor. Hij levert aanwezigheid en licht aan het systeem; LiveLink bepaalt groepen, scènes en koppelingen.') + '</div>');
   }
@@ -324,7 +333,8 @@
     return '<div class="annot"><div class="annot-vis">' + window.KofferIllu.sensor(ref, { markers: true }) + '</div><ol class="annot-list">' +
       sa.aanwijzingen.map(function (a, i) { return '<li><i>' + (i + 1) + '</i><div><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span></div></li>'; }).join('') + '</ol></div>';
   }
-  function viewBediening(kind) {
+  function viewBediening(kind, q) {
+    q = q || {};
     var isSw = kind !== 'broadcast', ref = isSw ? 'K01' : 'K02', sa = B.sales[isSw ? 'switch' : 'broadcast'], naam = isSw ? 'Switch' : 'DALI-2 Broadcast';
     var tabs = '<div class="seg">' + link('#/bediening/switch', isSw ? 'on' : '', 'Switch') + link('#/bediening/broadcast', isSw ? '' : 'on', 'DALI-2 Broadcast') + '</div>';
     var fab = '<div class="fab">' + B.sales.fabriek.filter(function (f) { return isSw ? !/Broadcast/.test(f[1]) : true; }).map(function (f) { return '<div><span>' + esc(f[0]) + '</span><b>' + esc(f[1].split(' · ')[0]) + '</b></div>'; }).join('') + '</div>';
@@ -332,7 +342,7 @@
     var keten = sa.keten ? section('grey', '<div class="head"><div class="eyebrow">' + t('Zo werkt het') + '</div><h2>' + t('Eén sensor, één lichtgroep') + '</h2></div><div class="flowline">' + sa.keten.map(function (k, i) { return (i ? '<span class="arr">→</span>' : '') + '<div' + (i === 1 ? ' class="hi"' : '') + '>' + esc(k) + '</div>'; }).join('') + '</div>') : '';
     var A = B.sales.aansluiten, openId = isSw ? 'switch' : 'bcast';
     var aansl = A ? section('', '<div class="head anchor" id="sec-aansluiten"><div class="eyebrow">' + t('Aansluiten') + '</div><h2>' + esc(A.kop) + '</h2><p class="lead">' + esc(A.sub) + '</p></div>' + wiringHtml(A, openId)) : '';
-    setTimeout(function () { bindFlow('flow-' + ref, sa.flow); bindWiring(A); }, 0);
+    setTimeout(function () { bindFlow('flow-' + ref, sa.flow); bindWiring(A); if (q.to) { var tg = document.getElementById('sec-' + q.to); if (tg) tg.scrollIntoView({ block: 'start' }); } }, 0);
     var jump = '<div class="jump"><button type="button" data-to="sec-instellen">' + t('Sensor instellen') + '</button><button type="button" data-to="sec-aansluiten">' + t('Aansluiten') + '</button></div>';
     setTimeout(function () { document.querySelectorAll('.jump button').forEach(function (btn) { btn.addEventListener('click', function () { var t = document.getElementById(btn.getAttribute('data-to')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }); }, 0);
     return section('tight', tabs + jump + '<div class="head"><h2>' + esc(sa.titel) + '</h2><p class="lead">' + esc(sa.sub) + '</p></div>' + annotated(ref) + '<p class="small muted" style="margin-top:18px">' + esc(sa.koffer) + '</p>') +
@@ -544,7 +554,9 @@
     else if (route === 'koffer') html = viewKoffer(q);
     else if (route === 'familie') html = viewFamilie(q);
     else if (route === 'varianten') html = viewVarianten();
-    else if (route.indexOf('bediening') === 0) html = viewBediening(route.split('/')[1]);
+    else if (route.indexOf('variant/') === 0) html = window.SimUI.variantPage(route.split('/')[1], q);
+    else if (route === 'kantoor') html = window.SimUI.kantoorPage(q);
+    else if (route.indexOf('bediening') === 0) html = viewBediening(route.split('/')[1], q);
     else if (route.indexOf('product/') === 0) html = viewProduct(route.split('/')[1]);
     else if (route === 'snelstart') html = viewSnelstart(q);
     else if (route === 'demo') html = viewDemo(q);

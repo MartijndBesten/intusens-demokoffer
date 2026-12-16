@@ -4,7 +4,7 @@
    Nederlandse tekst staan. Codes (ULC, LOC, DA+, typecodes) en productnamen staan bewust niet in de tabellen. */
 (function () {
   'use strict';
-  var KEY = 'intusens-lang', LANGS = ['nl', 'en', 'fr'], NAMES = { nl: 'Nederlands', en: 'English', fr: 'Français' };
+  var KEY = 'intusens-lang', LANGS = ['nl', 'en', 'fr', 'vls'], NAMES = { nl: 'Nederlands', en: 'English', fr: 'Français', vls: 'West-Vlaams' };
   var tables = window.INTUSENS_I18N || {};
   var lang = 'nl';
   try { var s = localStorage.getItem(KEY); if (s && LANGS.indexOf(s) >= 0) lang = s; } catch (e) {}
